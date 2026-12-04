@@ -8,7 +8,7 @@
  * @return {number}
  */
 var findMaximizedCapital = function (k, w, profits, capital) {
-    const captialProfitHash = {}, captialProfitHashArr = {};
+    const captialProfitHash = {};
     let thisCaptialProfitHash;
 
     for (
@@ -20,35 +20,35 @@ var findMaximizedCapital = function (k, w, profits, capital) {
 
         if (thisCaptialProfitHash === undefined) {
             captialProfitHash[c] = {
-                [p]: 1
+                [p]: 1,
+                length: p + 1
             };
         } else if (thisCaptialProfitHash[p] === undefined) {
             thisCaptialProfitHash[p] = 1;
+            if (p > thisCaptialProfitHash.length) thisCaptialProfitHash.length = p;
         } else {
             thisCaptialProfitHash[p]++;
         }
     }
 
-    let workN = k, budget = w, c, maxCInd, maxCaptial, maxProfit, highestProfitInCaptial, profitsArr, maxCaptialProfitHash;
-    const captials = Object.keys(captialProfitHash);
-    let cLen = captials.length;
+    let highestProfitInCaptial, maxCaptialProfit, workN = k, budget = w, maxCaptial = undefined, maxProfit = 0;;
 
     while (workN--) {
         maxCaptial = undefined;
         maxProfit = 0;
-        for (const cInd in captials) {
-            c = captials[cInd];
-            if (parseInt(c) <= budget) {
-                if (captialProfitHashArr[c] === undefined) {
-                    captialProfitHashArr[c] = Object.keys(captialProfitHash[c]);
-                }
 
-                profitsArr = captialProfitHashArr[c];
-                highestProfitInCaptial = parseInt(profitsArr[profitsArr.length - 1]);
+        for (const c in captialProfitHash) {
+            if (parseInt(c) <= budget) {
+                try {
+                    Array.prototype.reduceRight.call(captialProfitHash[c], (prev, val, mProfit) => {
+                        highestProfitInCaptial = parseInt(mProfit);
+
+                        throw 'err';
+                    }, 0)
+                } catch (err) { }
 
                 if (highestProfitInCaptial > maxProfit) {
                     maxCaptial = c;
-                    [maxCInd] = cInd;
                     maxProfit = highestProfitInCaptial;
                 }
             } else break;
@@ -59,26 +59,21 @@ var findMaximizedCapital = function (k, w, profits, capital) {
 
         budget += maxProfit;
 
-        maxCaptialProfitHash = captialProfitHash[maxCaptial];
-        profitsArr = captialProfitHashArr[maxCaptial];
+        maxCaptialProfit = captialProfitHash[maxCaptial];
 
-        if (--maxCaptialProfitHash[maxProfit] === 0) {
-            profitsArr.pop();
+        if (--maxCaptialProfit[maxProfit] === 0) {
+            delete maxCaptialProfit[maxProfit];
 
-            if (profitsArr.length === 0) {
-                delete captialProfitHash[maxCaptial];
-                delete captialProfitHashArr[maxCaptial];
-                delete captials[maxCInd];
-
-                // If there are no more entries, break
-                if (--cLen === 0) break;
-            } else {
-                delete maxCaptialProfitHash[maxProfit];
+            let isEmpty = true;
+            for (const p in maxCaptialProfit) {
+                isEmpty = false;
+                break;
             }
+            if (isEmpty) delete captialProfitHash[maxCaptial];
         }
     }
 
     return budget;
 };
 
-findMaximizedCapital(3, 0, [1, 2, 3], [0, 1, 2]);
+console.log(findMaximizedCapital(3, 0, [1, 2, 3], [0, 1, 2]));
