@@ -1,5 +1,5 @@
 {
     "scripts": {
-        "start": "node ipo.started.js "
+        "start": "node ipo.js "
     }
 }
